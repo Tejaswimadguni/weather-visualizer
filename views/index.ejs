@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body class="<%= weather ? weather.weather[0].main.toLowerCase() : 'default' %>">
+<div
+class="background"
+data-weather='<%- weather ? JSON.stringify(weather) : "{}" %>'>
+
+   <div class="sun">
+
+    <div class="sun-glow"></div>
+
+    <div class="sun-halo"></div>
+
+    <div class="sun-core"></div>
+
+</div>
+<div id="storm-front">
+
+    <div class="storm-cloud cloud-a"></div>
+
+    <div class="storm-cloud cloud-b"></div>
+
+    <div class="storm-cloud cloud-c"></div>
+
+    <div class="storm-cloud cloud-d"></div>
+    <div class="storm-cloud cloud-e"></div>
+    <div class="storm-cloud cloud-f"></div>
+    <div class="storm-cloud cloud-g"></div>
+    <div class="storm-cloud cloud-h"></div>
+
+</div>
+<template id="storm-cloud-template">
+
+<div class="cloud">
+
+    <div class="c c1"></div>
+    <div class="c c2"></div>
+    <div class="c c3"></div>
+    <div class="c c4"></div>
+    <div class="c c5"></div>
+    <div class="c c6"></div>
+    <div class="c c7"></div>
+    <div class="c c8"></div>
+    <div class="c c9"></div>
+    <div class="c c10"></div>
+
+</div>
+
+</template>
+</div>
+    <div id="cloud-layer">
+<template id="cloud-big">
+
+<div class="cloud big">
+
+<div class="c c1"></div>
+<div class="c c2"></div>
+<div class="c c3"></div>
+<div class="c c4"></div>
+<div class="c c5"></div>
+<div class="c c6"></div>
+<div class="c c7"></div>
+<div class="c c8"></div>
+<div class="c c9"></div>
+<div class="c c10"></div>
+
+</div>
+
+</template>
+<template id="cloud-wide">
+
+<div class="cloud wide">
+
+<div class="c w1"></div>
+<div class="c w2"></div>
+<div class="c w3"></div>
+<div class="c w4"></div>
+<div class="c w5"></div>
+<div class="c w6"></div>
+<div class="c w7"></div>
+
+</div>
+
+</template>
+<template id="cloud-small">
+
+<div class="cloud small">
+
+<div class="c s1"></div>
+<div class="c s2"></div>
+<div class="c s3"></div>
+<div class="c s4"></div>
+<div class="c s5"></div>
+
+</div>
+
+</template>
+<template id="cloud-flat">
+
+<div class="cloud flat">
+
+<div class="c f1"></div>
+<div class="c f2"></div>
+<div class="c f3"></div>
+<div class="c f4"></div>
+<div class="c f5"></div>
+<div class="c f6"></div>
+
+</div>
+
+</template>
+<template id="cloud-storm">
+
+<div class="cloud storm">
+
+<div class="c t1"></div>
+<div class="c t2"></div>
+<div class="c t3"></div>
+<div class="c t4"></div>
+<div class="c t5"></div>
+<div class="c t6"></div>
+<div class="c t7"></div>
+<div class="c t8"></div>
+
+</div>
+
+</template>
+    </div>
+    <div id="rain-layer">
+    </div>
+    <div id="lightning"></div>
+
+</div>
+
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>🌤 Weather App</h1>
+
+       <form action="/weather" method="POST" class="search-box">
+
+    <input
+        type="text"
+        name="city"
+        placeholder="🔍 Search any city..."
+        required>
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+        <% if(error){ %>
+
+            <p class="error"><%= error %></p>
+
+        <% } %>
+
+        <% if(weather){ %>
+
+<div class="weather">
+
+    <% const condition = weather.weather[0].main; %>
+
+    <div class="weather-icon">
+
+        <% if(condition === "Clear"){ %>
+            <i class="fa-solid fa-sun"></i>
+
+        <% } else if(condition === "Clouds"){ %>
+            <i class="fa-solid fa-cloud"></i>
+
+        <% } else if(condition === "Rain"){ %>
+            <i class="fa-solid fa-cloud-rain"></i>
+
+        <% } else if(condition === "Snow"){ %>
+            <i class="fa-regular fa-snowflake"></i>
+
+        <% } else if(condition === "Thunderstorm"){ %>
+            <i class="fa-solid fa-bolt"></i>
+
+        <% } else { %>
+            <i class="fa-solid fa-cloud"></i>
+        <% } %>
+
+    </div>
+
+    <h1 class="temp">
+        <%= Math.round(weather.main.temp) %>°
+    </h1>
+
+    <h2 class="city">
+        <%= weather.name %>, <%= weather.sys.country %>
+    </h2>
+
+    <p class="condition">
+        <%= weather.weather[0].description %>
+    </p>
+
+    <div class="details">
+
+        <div class="detail-card">
+            <h3>💧</h3>
+            <p>Humidity</p>
+            <strong><%= weather.main.humidity %>%</strong>
+        </div>
+
+        <div class="detail-card">
+            <h3>💨</h3>
+            <p>Wind</p>
+            <strong><%= weather.wind.speed %> m/s</strong>
+        </div>
+
+        <div class="detail-card">
+            <h3>🌡️</h3>
+            <p>Pressure</p>
+            <strong><%= weather.main.pressure %> hPa</strong>
+        </div>
+
+        <div class="detail-card">
+            <h3>🤗</h3>
+            <p>Feels Like</p>
+            <strong><%= Math.round(weather.main.feels_like) %>°C</strong>
+        </div>
+
+    </div>
+
+    <div class="sun-times">
+
+        <div>
+            🌅
+            <br>
+            <%= sunrise %>
+        </div>
+
+        <div>
+            🌇
+            <br>
+            <%= sunset %>
+        </div>
+
+    </div>
+
+</div>
+
+        <% } %>
+
+    </div>
+
+</div>
+<script type="module" src="/js/background.js"></script>
+</body>
+</html>

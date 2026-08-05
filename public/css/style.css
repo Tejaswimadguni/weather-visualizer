@@ -1,0 +1,932 @@
+
+/*
+==========================================================
+ WEATHER ENGINE CSS v2.0
+ Part 1 - Foundation, Variables, Layout, Glass Card
+==========================================================
+*/
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;min-height:100%;}
+:root{
+ --font-main:'Segoe UI',Arial,sans-serif;
+ --radius-sm:12px;
+ --radius-md:18px;
+ --radius-lg:28px;
+ --sky-top:#4DA8FF;
+ --sky-mid:#72C3FF;
+ --sky-bottom:#F7FCFF;
+ --glass:rgba(255,255,255,.18);
+ --glass-hover:rgba(255,255,255,.24);
+ --glass-border:rgba(255,255,255,.25);
+ --shadow-card:0 20px 45px rgba(0,0,0,.22);
+ --text:#111827;
+ --transition:.35s;
+ --transition-slow:2.5s;
+}
+body{
+ font-family:var(--font-main);
+ overflow-x:hidden;
+ min-height:100vh;
+ transition:background var(--transition-slow);
+}
+.background{
+ position:fixed;
+ inset:0;
+ overflow:hidden;
+ z-index:-5;
+ background:linear-gradient(to bottom,var(--sky-top) 0%,var(--sky-mid) 35%,#A8DDFF 70%,var(--sky-bottom) 100%);
+ transition:filter 2s ease;
+ transition:
+background 2.5s ease,
+filter 2.5s ease;
+}
+.background::after{
+ content:"";
+ position:absolute;
+ left:0;right:0;bottom:0;
+ height:38%;
+ background:linear-gradient(to top,rgba(255,255,255,.55),transparent);
+}
+.container{
+ width:100%;
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:32px;
+}
+.card{
+ width:min(430px,100%);
+ padding:34px;
+ border-radius:var(--radius-lg);
+ background:var(--glass);
+ border:1px solid var(--glass-border);
+ backdrop-filter:blur(18px);
+ box-shadow:var(--shadow-card);
+ transition:transform var(--transition),
+ background var(--transition);
+}
+.card:hover{transform:translateY(-4px);}
+.search-box{display:flex;gap:12px;margin-bottom:24px;}
+.search-box input{
+ flex:1;padding:14px 16px;border:none;outline:none;
+ border-radius:var(--radius-sm);font-size:15px;
+}
+.search-box button{
+ padding:14px 18px;border:none;border-radius:var(--radius-sm);
+ cursor:pointer;background:#2563eb;color:#fff;
+ transition:var(--transition);
+}
+.search-box button:hover{
+ transform:translateY(-2px);
+ background:#1d4ed8;
+}
+.temp{font-size:72px;font-weight:700;color:var(--text);}
+.city{margin-top:10px;color:var(--text);}
+.condition{margin:8px 0 24px;text-transform:capitalize;color:var(--text);}
+.details{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:14px;
+}
+.detail-card{
+ padding:18px;
+ border-radius:var(--radius-md);
+ background:rgba(255,255,255,.15);
+ transition:var(--transition);
+}
+.detail-card:hover{
+ background:var(--glass-hover);
+ transform:translateY(-4px);
+}
+#transition-cloud{
+
+    position:absolute;
+
+    width:650px;
+    height:260px;
+
+    top:10px;
+    left:-700px;
+
+    z-index:6;
+
+    opacity:0;
+
+    transition:
+        left 5s ease,
+        opacity 1s ease;
+
+}
+
+#transition-cloud.active{
+
+    opacity:1;
+
+    left:-20px;
+
+}
+/* ==========================================================
+   SUN ENGINE
+========================================================== */
+
+.sun{
+
+    position:absolute;
+
+    top:55px;
+    left:90px;
+
+    width:180px;
+    height:180px;
+
+    z-index:1;
+
+    pointer-events:none;
+
+    animation:sunFloat 8s ease-in-out infinite;
+
+}
+
+.sun-glow{
+
+    position:absolute;
+
+    inset:-90px;
+
+    border-radius:50%;
+
+    background:
+    radial-gradient(
+        circle,
+        rgba(255,255,210,.55) 0%,
+        rgba(255,230,150,.28) 35%,
+        rgba(255,255,255,0) 75%
+    );
+
+    filter:blur(45px);
+
+    animation:
+    glowPulse 5s ease-in-out infinite;
+
+}
+
+.sun-halo{
+
+    position:absolute;
+
+    inset:-18px;
+
+    border-radius:50%;
+
+    border:3px solid
+    rgba(255,255,255,.35);
+
+    filter:blur(6px);
+
+    opacity:.6;
+
+}
+
+.sun-core{
+
+    position:absolute;
+
+    inset:0;
+
+    border-radius:50%;
+
+    background:
+
+    radial-gradient(
+
+        circle at 35% 35%,
+
+        #FFFDF0 0%,
+
+        #FFE67A 35%,
+
+        #FFD248 70%,
+
+        #FFB300 100%
+
+    );
+
+    box-shadow:
+
+    0 0 40px rgba(255,210,90,.65),
+
+    0 0 90px rgba(255,230,120,.45);
+
+}
+
+@keyframes glowPulse{
+
+0%{
+
+transform:scale(1);
+
+opacity:.8;
+
+}
+
+50%{
+
+transform:scale(1.08);
+
+opacity:1;
+
+}
+
+100%{
+
+transform:scale(1);
+
+opacity:.8;
+
+}
+
+}
+
+@keyframes sunFloat{
+
+0%{
+
+transform:translateY(0px);
+
+}
+
+50%{
+
+transform:translateY(-8px);
+
+}
+
+100%{
+
+transform:translateY(0px);
+
+}
+
+}
+
+.background.dark .sun{
+
+opacity:.28;
+
+transform:scale(.93);
+
+transition:all 3s ease;
+
+
+
+}
+.background.dark .sun-glow{
+
+    opacity:.15;
+
+}
+
+/*==================================================
+                CLOUD ENGINE V2
+==================================================*/
+
+#cloud-layer{
+
+    position:absolute;
+    inset:0;
+
+    overflow:hidden;
+
+    pointer-events:none;
+
+    z-index:3;
+
+}
+
+/* ------------ Main Cloud ------------ */
+
+.cloud{
+
+    position:absolute;
+
+    width:380px;
+    height:150px;
+
+    animation-name:
+        moveCloud,
+        cloudFloat;
+
+    animation-timing-function:
+        linear,
+        ease-in-out;
+
+    animation-iteration-count:
+        infinite,
+        infinite;
+
+    will-change:transform,left;
+
+    filter:
+        drop-shadow(0 10px 18px rgba(0,0,0,.08));
+
+}
+
+/* ------------ Cloud Bubbles ------------ */
+
+.cloud .c{
+
+    position:absolute;
+
+    border-radius:50%;
+
+    background:
+
+    radial-gradient(
+
+        circle at 30% 28%,
+
+        rgba(255,255,255,.98) 0%,
+
+        rgba(247,249,252,.96) 42%,
+
+        rgba(224,231,240,.92) 76%,
+
+        rgba(194,204,218,.90) 100%
+
+    );
+
+    box-shadow:
+
+        inset 0 8px 18px rgba(255,255,255,.55),
+
+        inset 0 -8px 15px rgba(180,190,205,.22);
+
+}
+
+/* ------------ Individual Bubble Sizes ------------ */
+
+.c1{
+
+left:20px;
+top:70px;
+
+width:90px;
+height:90px;
+
+}
+
+.c2{
+
+left:65px;
+top:28px;
+
+width:130px;
+height:130px;
+
+}
+
+.c3{
+
+left:150px;
+top:8px;
+
+width:145px;
+height:145px;
+
+}
+
+.c4{
+
+left:255px;
+top:30px;
+
+width:125px;
+height:125px;
+
+}
+
+.c5{
+
+left:330px;
+top:72px;
+
+width:95px;
+height:95px;
+
+}
+
+.c6{
+
+left:125px;
+top:88px;
+
+width:100px;
+height:100px;
+
+opacity:.9;
+
+}
+
+.c7{
+
+left:220px;
+top:92px;
+
+width:85px;
+height:85px;
+
+opacity:.82;
+
+}
+
+.c8{
+
+left:292px;
+top:92px;
+
+width:65px;
+height:65px;
+
+opacity:.75;
+
+}
+
+.c9{
+
+left:45px;
+top:92px;
+
+width:70px;
+height:70px;
+
+opacity:.8;
+
+}
+
+.c10{
+
+left:180px;
+top:42px;
+
+width:58px;
+height:58px;
+
+filter:blur(6px);
+
+background:
+rgba(255,255,255,.55);
+
+}
+@keyframes moveCloud{
+
+0%{
+
+transform:
+translateX(-420px);
+
+}
+
+100%{
+
+transform:
+translateX(calc(100vw + 520px));
+
+}
+
+}
+
+@keyframes cloudFloat{
+
+    0%{
+
+        margin-top:0;
+
+    }
+
+    50%{
+
+        margin-top:-6px;
+
+    }
+
+    100%{
+
+        margin-top:0;
+
+    }
+
+}
+.raindrop{
+
+    position:absolute;
+
+    border-radius:999px;
+
+    background:linear-gradient(
+        to bottom,
+        rgba(255,255,255,0),
+        rgba(220,235,255,.95)
+    );
+
+    box-shadow:
+        0 0 4px rgba(255,255,255,.25);
+
+    transform:rotate(12deg);
+
+    animation:rainFall linear infinite;
+
+}
+.background.dark{
+
+    background:
+    linear-gradient(
+        to bottom,
+        #4a6b8d 0%,
+        #6f8faa 45%,
+        #aebdcb 100%
+    );
+
+    filter:
+        brightness(.62)
+        saturate(.65)
+        contrast(1.05);
+
+}
+.background.dark .cloud .c{
+
+background:
+
+radial-gradient(
+
+circle at 30% 20%,
+
+#edf1f7,
+
+#d7dfe8 60%,
+
+#b8c1cc 100%
+
+);
+
+}
+
+#rain-layer{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 20;
+}
+
+@keyframes rainFall{
+
+    from{
+
+        transform:
+        translateY(-100px)
+        rotate(12deg);
+
+    }
+
+    to{
+
+        transform:
+        translateY(110vh)
+        rotate(12deg);
+
+    }
+
+}
+
+/*==================================================
+                LIGHTNING ENGINE
+==================================================*/
+
+#lightning{
+
+    position:absolute;
+
+    inset:0;
+
+    background:white;
+
+    opacity:0;
+
+    pointer-events:none;
+
+    z-index:20;
+
+}
+@keyframes lightningFlash{
+
+0%{
+
+opacity:0;
+
+}
+
+5%{
+
+opacity:.95;
+
+}
+
+8%{
+
+opacity:.2;
+
+}
+
+12%{
+
+opacity:1;
+
+}
+
+18%{
+
+opacity:0;
+
+}
+
+100%{
+
+opacity:0;
+
+}
+
+}
+.cloud.big{
+
+    width:520px;
+    height:210px;
+
+}
+.big .c1{
+
+left:15px;
+top:92px;
+
+width:110px;
+height:110px;
+
+}
+
+.big .c2{
+
+left:70px;
+top:42px;
+
+width:165px;
+height:165px;
+
+}
+
+.big .c3{
+
+left:180px;
+top:18px;
+
+width:185px;
+height:185px;
+
+}
+
+.big .c4{
+
+left:315px;
+top:38px;
+
+width:160px;
+height:160px;
+
+}
+
+.big .c5{
+
+left:430px;
+top:95px;
+
+width:110px;
+height:110px;
+
+}
+
+.big .c6{
+
+left:135px;
+top:120px;
+
+width:120px;
+height:120px;
+
+opacity:.88;
+
+}
+
+.big .c7{
+
+left:260px;
+top:132px;
+
+width:105px;
+height:105px;
+
+opacity:.80;
+
+}
+
+.big .c8{
+
+left:355px;
+top:120px;
+
+width:90px;
+height:90px;
+
+opacity:.76;
+
+}
+
+.big .c9{
+
+left:55px;
+top:118px;
+
+width:82px;
+height:82px;
+
+opacity:.74;
+
+}
+
+.big .c10{
+
+left:225px;
+top:58px;
+
+width:70px;
+height:70px;
+
+background:rgba(255,255,255,.45);
+
+filter:blur(8px);
+
+}
+.cloud.storm .c{
+
+    background:
+
+    radial-gradient(
+
+        circle at 35% 30%,
+
+        #d5d9de 0%,
+
+        #bcc3cb 40%,
+
+        #9ea6b0 75%,
+
+        #808894 100%
+
+    );
+
+}
+#storm-front{
+
+position:absolute;
+
+top:0;
+left:-3300px;
+
+width:3200px;
+height:350px;
+
+pointer-events:none;
+
+z-index:5;
+
+transition:left 5s ease;
+
+}
+#storm-front.active{
+
+left:-120px;
+
+}
+.storm-cloud{
+
+position:absolute;
+
+background:url("/images/big_cloud1.png");
+
+background-size:contain;
+
+background-repeat:no-repeat;
+
+filter:
+
+brightness(.72)
+
+contrast(1.05)
+
+drop-shadow(0 15px 30px rgba(0,0,0,.35));
+
+opacity:.96;
+
+}
+.cloud-a{
+
+width:520px;
+
+height:250px;
+
+left:0;
+
+top:10px;
+
+}
+.cloud-b{
+
+width:470px;
+
+height:220px;
+
+left:280px;
+
+top:0px;
+
+}
+.cloud-c{
+
+width:550px;
+
+height:260px;
+
+left:560px;
+
+top:0px;
+
+}
+.cloud-d{
+
+width:420px;
+
+height:210px;
+
+left:910px;
+
+top:0px;
+
+}
+.cloud-e{
+
+width:520px;
+height:250px;
+
+left:1220px;
+top:0px;
+
+}
+
+.cloud-f{
+
+width:470px;
+height:220px;
+
+left:1480px;
+top:0px;
+
+}
+
+.cloud-g{
+
+width:550px;
+height:260px;
+
+left:1750px;
+top:0px;
+
+}
+
+.cloud-h{
+
+width:500px;
+height:240px;
+
+left:2050px;
+top:0px;
+
+}
+#cloud-layer{
+    transition: opacity 2s ease;
+}
+
+#cloud-layer.hidden{
+    opacity:0;
+}
