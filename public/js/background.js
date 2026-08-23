@@ -1,552 +1,131 @@
 import { startWeatherEngine } from "./weatherEngine.js";
 
 const background = document.querySelector(".background");
-
-const weatherData = JSON.parse(background.dataset.weather);
-
-const weatherState = startWeatherEngine(weatherData);
-
-console.log(weatherState);
 const cloudLayer = document.getElementById("cloud-layer");
 const rainLayer = document.getElementById("rain-layer");
-const transitionCloud = document.getElementById("transition-cloud");
-const templates = [
+const lightning = document.getElementById("lightning");
+const stormFront = document.getElementById("storm-front");
+const weatherData = readWeatherData();
+const weatherState = startWeatherEngine(weatherData);
 
-    document.getElementById("cloud-big"),
-    document.getElementById("cloud-wide"),
-    document.getElementById("cloud-small"),
-    document.getElementById("cloud-flat")
+let lightningTimer = null;
+let resizeTimer = null;
+let sceneGeneration = 0;
 
-];
-const lightning =
-document.getElementById("lightning");
-
-const clouds = [];
+function readWeatherData() {
+    try {
+        return JSON.parse(background?.dataset.weather || "{}");
+    } catch {
+        return {};
+    }
+}
 
 function random(min, max) {
     return Math.random() * (max - min) + min;
 }
 
-function createCloud(index, total) {
-const template =
-templates[
-Math.floor(Math.random()*templates.length)
-];
-
-const cloud =
-template.content.firstElementChild.cloneNode(true);
-
-    /* ---------------- Horizontal Position ---------------- */
-
-   let x;
-
-x = random(-50, window.innerWidth - 250);
-
-cloud.style.left = x + "px";
-
-    /* ---------------- Depth Layer ---------------- */
-
-    const layer = Math.random();
-
-let scale;
-let opacity;
-let speed;
-let blur;
-let zIndex;
-
-switch (weatherState.clouds) {
-
-    case "few":
-
-        scale = random(0.45, 0.65);
-        opacity = random(0.35, 0.55);
-        speed = random(180, 240);
-        blur = 1;
-        zIndex = 1;
-        break;
-
-    case "medium":
-
-        if (layer < 0.5) {
-
-            scale = random(0.55, 0.85);
-            opacity = random(0.45, 0.70);
-            speed = random(140, 190);
-            blur = 1;
-            zIndex = 2;
-
-        } else {
-
-            scale = random(0.90, 1.15);
-            opacity = random(0.70, 0.90);
-            speed = random(90, 130);
-            blur = 0;
-            zIndex = 3;
-
-        }
-
-        break;
-
-    case "heavy":
-
-        if (layer < 0.4) {
-
-            scale = random(0.70, 1.00);
-            opacity = random(0.55, 0.75);
-            speed = random(120, 170);
-            blur = 1;
-            zIndex = 2;
-
-        } else {
-
-            scale = random(1.00, 1.35);
-            opacity = random(0.80, 0.95);
-            speed = random(70, 110);
-            blur = 0;
-            zIndex = 3;
-
-        }
-
-        break;
-
-    default:
-
-        scale = random(0.60, 0.90);
-        opacity = random(0.50, 0.70);
-        speed = random(150, 200);
-        blur = 1;
-        zIndex = 2;
+function clearScene() {
+    sceneGeneration += 1;
+    if (lightningTimer) {
+        clearTimeout(lightningTimer);
+        lightningTimer = null;
+    }
+    cloudLayer.replaceChildren();
+    rainLayer.replaceChildren();
+    lightning.classList.remove("active");
+    stormFront.classList.remove("active");
+    background.className = "background";
+    background.dataset.scene = weatherState.type.toLowerCase();
 }
 
-    /* ---------------- Height ---------------- */
+function cloudCount(mode) {
+    return { none: 0, few: 3, medium: 5, heavy: 7, storm: 8 }[mode] ?? 0;
+}
 
-    let y;
-
-    if (scale < 0.45) {
-
-        y = random(15, 60);
-
-    }
-    else if (scale < 0.70) {
-
-        y = random(60, 120);
-
-    }
-    else {
-
-        y = random(120, 190);
-
-    }
-
-    cloud.style.top = y + "px";
-
-    /* ---------------- Rotation ---------------- */
-
-    const rotation = random(-7, 7);
-
-    cloud.style.transform =
-        `scale(${scale}) rotate(${rotation}deg)`;
-
-    cloud.style.opacity =
-opacity * random(0.85,1.05);
-
-    cloud.style.filter =
-        `blur(${blur}px)`;
-
-    cloud.style.zIndex = zIndex;
-
-    /* ---------------- Animation ---------------- */
-
-    cloud.style.animationDuration =
-        `${speed}s, ${random(5, 9)}s`;
-
-    cloud.style.animationDelay =
-        `${random(-100, 0)}s, 0s`;
-
+function createCloud(index, mode) {
+    const cloud = document.createElement("div");
+    const assets = ["big_cloud1.png", "small_cloud.png", "wide_cloud.png"];
+    const asset = assets[(index + Math.floor(Math.random() * assets.length)) % assets.length];
+    const scale = mode === "heavy" || mode === "storm" ? random(.72, 1.28) : random(.48, .9);
+    const depth = Math.random();
+    cloud.className = "scene-cloud";
+    cloud.style.backgroundImage = `url("/images/${asset}")`;
+    cloud.style.left = `${random(-18, 88)}vw`;
+    cloud.style.top = `${random(4, mode === "storm" ? 42 : 52)}vh`;
+    cloud.style.width = `${random(220, 470) * scale}px`;
+    cloud.style.height = `${random(100, 210) * scale}px`;
+    cloud.style.opacity = `${mode === "storm" ? random(.48, .78) : random(.28, .7)}`;
+    cloud.style.zIndex = `${depth < .45 ? 1 : 3}`;
+    cloud.style.filter = `blur(${depth < .35 ? 2 : 0}px) brightness(${mode === "storm" ? random(.45, .7) : random(.8, 1.05)})`;
+    cloud.style.animationDuration = `${random(95, 190)}s`;
+    cloud.style.animationDelay = `${random(-160, 0)}s`;
     cloudLayer.appendChild(cloud);
-
-    return cloud;
-
 }
 
-function createClouds(count) {
-
-    for (let i = 0; i < count; i++) {
-
-        clouds.push(
-            createCloud(i, count)
-        );
-
+function renderClouds(mode) {
+    const count = cloudCount(mode);
+    for (let index = 0; index < count; index += 1) {
+        createCloud(index, mode);
     }
-
-}
-/* ===========================================================
-                    SUN TRANSITION
-=========================================================== */
-
-function coverSun() {
-
-    const sun = document.querySelector(".sun");
-    const rect = sun.getBoundingClientRect();
-
-    transitionCloud.style.opacity = "1";
-    transitionCloud.style.left =
-(rect.left - 180) + "px";
-    transitionCloud.style.top = (rect.top - 40) + "px";
-
-    requestAnimationFrame(() => {
-
-        transitionCloud.style.left =
-            (rect.left - 80) + "px";
-
-    });
-
 }
 
-function uncoverSun() {
-
-    transitionCloud.style.opacity = "0";
-
-}
-
-/* ===========================================================
-                        RAIN ENGINE
-=========================================================== */
-
-function createRain(count = 350) {
-
-    rainLayer.innerHTML = "";
-
-    rainLayer.style.opacity = "0";
-
-    for (let i = 0; i < count; i++) {
-
-        const drop = document.createElement("div");
-
-        drop.className = "raindrop";
-
-        drop.style.left =
-            random(0, window.innerWidth) + "px";
-
-        drop.style.top =
-            random(-window.innerHeight, 0) + "px";
-
-        drop.style.height =
-            random(12, 28) + "px";
-
-        drop.style.width =
-            random(1.5, 2.5) + "px";
-
-        drop.style.opacity =
-            random(.35, .9);
-
-        drop.style.animationDuration =
-            random(.5, 1.2) + "s";
-
-        drop.style.animationDelay =
-            random(-2, 0) + "s";
-
-        const angle = random(10, 18);
-
-        drop.style.transform =
-            `rotate(${angle}deg)`;
-
-        rainLayer.appendChild(drop);
-
+function createParticles(count, kind) {
+    const fragment = document.createDocumentFragment();
+    for (let index = 0; index < count; index += 1) {
+        const particle = document.createElement("i");
+        particle.className = kind === "snow" ? "snowflake" : "raindrop";
+        particle.style.left = `${random(-4, 104)}vw`;
+        particle.style.top = `${random(-110, 0)}vh`;
+        particle.style.animationDelay = `${random(-4, 0)}s`;
+        particle.style.animationDuration = kind === "snow" ? `${random(7, 15)}s` : `${random(.65, 1.35)}s`;
+        if (kind === "snow") {
+            const size = random(3, 10);
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.opacity = random(.45, .9);
+            particle.style.setProperty("--drift", `${random(-80, 80)}px`);
+        } else {
+            particle.style.height = `${random(14, 34)}px`;
+            particle.style.width = `${random(1, 2.6)}px`;
+            particle.style.opacity = random(.48, .92);
+            particle.style.setProperty("--drift", `${random(12, 34)}px`);
+        }
+        fragment.appendChild(particle);
     }
-
-    requestAnimationFrame(() => {
-
-        rainLayer.style.transition =
-            "opacity 2s ease";
-
-        rainLayer.style.opacity = "1";
-
-    });
-
+    rainLayer.appendChild(fragment);
 }
 
-function clearRain() {
-
-    rainLayer.style.opacity = "0";
-
-    setTimeout(() => {
-
-        rainLayer.innerHTML = "";
-
-    }, 2000);
-cloudLayer.classList.remove("hidden");
-stormFront.classList.remove("active");
-background.classList.remove("dark");
-}
-function flashLightning(){
-
-    lightning.style.animation =
-    "none";
-
-    lightning.offsetHeight;
-
-    lightning.style.animation =
-    "lightningFlash .6s";
-
-}
-/* ===========================================================
-                    WEATHER TRANSITIONS
-=========================================================== */
-
-function transitionToRain() {
-
-    document
-        .getElementById("storm-front")
-        .classList.add("active");
-
-    setTimeout(() => {
-
-        cloudLayer.classList.add("hidden");
-
-    }, 1500);
-
-    setTimeout(() => {
-
-        background.classList.add("dark");
-
-    }, 2500);
-
-    setTimeout(() => {
-
-        createRain(weatherState.rainDensity);
-
-    }, 3500);
-
-}
-function transitionToThunder() {
-
-    document
-    .getElementById("storm-front")
-    .classList.add("active");
-
-    setTimeout(() => {
-
-        createClouds(25);
-
-    }, 800);
-    setTimeout(() => {
-
-    cloudLayer.classList.add("hidden");
-
-}, 1000);
-    setTimeout(() => {
-
-        background.classList.add("dark");
-
-    }, 1800);
-
-    setTimeout(() => {
-
-        createRain(weatherState.rainDensity);
-        setInterval(()=>{
-
-    flashLightning();
-
-},random(4000,7000));
-
-    }, 2500);
-
-}
-function renderStorm(state){
-
-    createClouds(20);
-    buildStormFront();
-    document
-        .getElementById("storm-front")
-        .classList.add("active");
-
-    setTimeout(()=>{
-
-        cloudLayer.classList.add("hidden");
-
-    },1200);
-
-    setTimeout(()=>{
-
-        background.classList.add("dark");
-
-    },1800);
-
-    setTimeout(()=>{
-
-        createRain(state.rainDensity);
-
-    },2500);
-
-    if(state.thunder){
-
-        setInterval(()=>{
-
-            flashLightning();
-
-        },random(4000,7000));
-
-    }
-
-}
-function buildStormFront(){
-     slot.innerHTML = "";
-    const stormClouds =
-        stormFront.querySelectorAll(".storm-cloud");
-
-    stormClouds.forEach((slot,index)=>{
-
-        const cloud =
-            stormTemplate.content
-            .firstElementChild
-            .cloneNode(true);
-
-        slot.appendChild(cloud);
-
-    });
-
-}
-/* ===========================================================
-                    WEATHER STATES
-=========================================================== */
-function renderClouds(state){
-
-    cloudLayer.innerHTML="";
-    clouds.length=0;
-
-    switch(state.clouds){
-
-        case "none":
-
-            createClouds(0);
-            break;
-
-        case "few":
-
-            createClouds(4);
-            break;
-
-        case "medium":
-
-            createClouds(8);
-            break;
-
-        case "heavy":
-
-            createClouds(14);
-            break;
-
-        case "storm":
-
-            break;
-
-    }
-
-}
-function startClear(){
-
-    renderClouds(weatherState);
-
+function renderFog() {
+    const fog = document.createElement("div");
+    fog.className = "fog-layer";
+    rainLayer.appendChild(fog);
 }
 
-function startClouds(){
-
-    renderClouds(weatherState);
-
+function scheduleLightning(generation) {
+    lightningTimer = setTimeout(() => {
+        if (generation !== sceneGeneration) return;
+        lightning.classList.remove("active");
+        void lightning.offsetWidth;
+        lightning.classList.add("active");
+        scheduleLightning(generation);
+    }, random(4200, 9000));
 }
 
-function startRain() {
-
-    renderStorm(weatherState);
-
-    transitionToRain();
-
+function renderScene() {
+    clearScene();
+    const generation = sceneGeneration;
+    background.dataset.scene = weatherState.type.toLowerCase();
+    background.classList.toggle("night", weatherState.night);
+    renderClouds(weatherState.clouds);
+    if (weatherState.rain) createParticles(weatherState.rainDensity, "rain");
+    if (weatherState.snow) createParticles(95, "snow");
+    if (weatherState.fog) renderFog();
+    if (weatherState.thunder) scheduleLightning(generation);
 }
 
-function startThunderstorm(){
-
-    renderStorm(weatherState);
-
-}
-
-/* ===========================================================
-                    WEATHER CONTROLLER
-=========================================================== */
-
-switch (weatherState.type) {
-
-    case "CLEAR":
-        startClear();
-        break;
-
-    case "PARTLY_CLOUDY":
-    case "CLOUDY":
-        startClouds();
-        break;
-
-    case "OVERCAST":
-        startClouds();
-        break;
-
-    case "RAIN":
-        startRain();
-        break;
-
-    case "THUNDER":
-        startThunderstorm();
-        break;
-
-    case "SNOW":
-        startSnow();
-        break;
-
-    case "FOG":
-        startFog();
-        break;
-
-    default:
-        startClear();
-}
-
-/* ===========================================================
-                    WINDOW RESIZE
-=========================================================== */
+renderScene();
 
 window.addEventListener("resize", () => {
-
-    clouds.length = 0;
-
-    cloudLayer.innerHTML = "";
-
-   switch (weatherState.type) {
-
-    case "CLEAR":
-        createClouds(4);
-        break;
-
-    case "PARTLY_CLOUDY":
-        createClouds(6);
-        break;
-
-    case "CLOUDY":
-        createClouds(8);
-        break;
-
-    case "OVERCAST":
-        createStormFront();
-        break;
-
-    case "RAIN":
-        createStormFront();
-        break;
-
-    case "THUNDER":
-        createStormFront();
-        break;
-
-    default:
-        createClouds(4);
-}
-
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(renderScene, 180);
 });

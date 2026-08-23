@@ -801,17 +801,18 @@ filter:blur(8px);
 
 position:absolute;
 
-top:0;
+top:-30px;
 left:-3300px;
 
-width:3200px;
-height:350px;
+width:100vw;
+height:420px;
 
 pointer-events:none;
 
 z-index:5;
 
 transition:left 5s ease;
+animation:stormBandDrift 24s ease-in-out infinite;
 
 }
 #storm-front.active{
@@ -825,19 +826,21 @@ position:absolute;
 
 background:url("/images/big_cloud1.png");
 
-background-size:contain;
+background-size:cover;
 
 background-repeat:no-repeat;
 
 filter:
 
-brightness(.72)
+brightness(.65)
 
 contrast(1.05)
 
-drop-shadow(0 15px 30px rgba(0,0,0,.35));
+drop-shadow(0 18px 36px rgba(0,0,0,.35));
 
-opacity:.96;
+opacity:.92;
+
+will-change:transform, opacity;
 
 }
 .cloud-a{
@@ -848,7 +851,7 @@ height:250px;
 
 left:0;
 
-top:10px;
+top:18px;
 
 }
 .cloud-b{
@@ -930,3 +933,41 @@ top:0px;
 #cloud-layer.hidden{
     opacity:0;
 }
+
+@keyframes stormBandDrift{
+    0%{ transform: translateX(0px) translateY(0px); }
+    50%{ transform: translateX(-22px) translateY(4px); }
+    100%{ transform: translateX(0px) translateY(0px); }
+}
+
+@keyframes stormCloudDrift{
+    0%{ transform: translateY(0px) scale(1); }
+    45%{ transform: translateY(-8px) scale(1.012); }
+    100%{ transform: translateY(0px) scale(1); }
+}
+
+/* Scene presentation */
+:root{--font-main:'Trebuchet MS','Segoe UI',sans-serif;--text:#102238;}
+.background{background:linear-gradient(155deg,#2d8fd2 0%,#72c9e9 48%,#d6eff0 100%)}
+.background::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 18%,rgba(255,239,183,.34),transparent 25%),linear-gradient(180deg,rgba(255,255,255,.12),transparent 55%);pointer-events:none}
+.background::after{height:30%;background:linear-gradient(to top,rgba(255,255,255,.3),transparent)}
+.background.night{background:linear-gradient(155deg,#0c2345 0%,#1d4d76 55%,#46728c 100%)}
+.background[data-scene="overcast"]{background:linear-gradient(155deg,#526c7e,#8ca5ae 58%,#c0d0cf)}
+.background[data-scene="broken"]{background:linear-gradient(155deg,#347da7,#81b2bf 62%,#d2e1dc)}
+.background[data-scene="rain"],.background[data-scene="drizzle"]{background:linear-gradient(155deg,#294b68,#50758b 54%,#829ba2)}
+.background[data-scene="thunder"]{background:linear-gradient(155deg,#101b34,#263e5a 53%,#4e6570)}
+.background[data-scene="snow"]{background:linear-gradient(155deg,#7899aa,#b9d0d4 56%,#edf5f1)}
+.background[data-scene="fog"]{background:linear-gradient(155deg,#657f88,#a8bab8 55%,#d3d8d0)}
+.background.night .sun{display:none}
+.container{position:relative;z-index:10;padding:clamp(22px,5vw,72px)}
+.card{width:min(680px,100%);padding:clamp(28px,4vw,48px);border-radius:24px;background:rgba(245,250,252,.68);border-color:rgba(255,255,255,.58);color:var(--text)}
+.card>h1{font-size:clamp(28px,4vw,42px);margin-bottom:26px;letter-spacing:0}
+.search-box{margin-bottom:30px}.search-box input{min-width:0;background:rgba(255,255,255,.9);font-size:16px}.search-box button{font-size:16px;padding-inline:24px}
+.weather{text-align:center}.weather-icon{font-size:54px;color:#eaa92f;margin:4px 0 8px}.temp{font-size:clamp(74px,9vw,108px);line-height:1;color:var(--text)}.city{font-size:clamp(24px,3vw,34px)}.condition{font-size:18px;color:#34495c}
+.detail-card{background:rgba(255,255,255,.38);padding:20px 14px}.detail-card p{margin:4px 0;color:#3b5363}.sun-times{display:flex;justify-content:center;gap:70px;margin-top:28px;color:#3b5363}
+.scene-cloud{position:absolute;background-position:center;background-repeat:no-repeat;background-size:contain;animation:sceneCloudMove linear infinite;will-change:transform;pointer-events:none}@keyframes sceneCloudMove{from{transform:translateX(-34vw)}to{transform:translateX(125vw)}}
+#rain-layer{z-index:4;opacity:1}.raindrop{background:linear-gradient(to bottom,rgba(217,239,255,.12),rgba(222,241,255,.95));box-shadow:0 0 5px rgba(226,244,255,.6);animation:rainFall linear infinite}
+.snowflake{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.8);animation:snowFall ease-in infinite}@keyframes snowFall{to{transform:translate3d(var(--drift),110vh,0) rotate(220deg)}}
+.fog-layer{position:absolute;inset:20% -10% 0;background:linear-gradient(110deg,transparent,rgba(239,245,239,.3) 40%,rgba(234,241,237,.5) 70%,transparent);filter:blur(24px);animation:fogDrift 18s ease-in-out infinite}@keyframes fogDrift{50%{transform:translateX(8%) scale(1.08);opacity:.65}}
+#lightning{z-index:8;background:#e8f4ff}#lightning.active{animation:lightningFlash .7s ease-out}.background[data-scene="thunder"] .scene-cloud{filter:brightness(.55) contrast(1.12)}
+@media (max-width:600px){.container{align-items:flex-start;padding:18px 14px}.card{margin-top:4vh;padding:24px 18px;border-radius:20px}.search-box{gap:8px}.search-box button{padding-inline:15px}.details{gap:10px}.detail-card{padding:14px 8px;font-size:14px}.sun-times{gap:34px}}
